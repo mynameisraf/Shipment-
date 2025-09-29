@@ -1,0 +1,221 @@
+import java.util.Scanner;
+
+// Encapsulation
+class Shipment {
+    private String trackingNumber;
+    private String sender;
+    private String receiver;
+    private double weight;
+    private double baseRate;
+    private double distanceKm;
+    private boolean delivered;
+
+    public Shipment(String trackingNumber, String sender, String receiver, double weight, double baseRate, double distanceKm) {
+        this.trackingNumber = trackingNumber;
+        this.sender = sender;
+        this.receiver = receiver;
+        setWeight(weight);
+        setBaseRate(baseRate);
+        setDistanceKm(distanceKm);
+        delivered = false;
+    }
+
+    // Getters and Setters
+    public double getWeight() { return weight; }
+    public void setWeight(double weight) {
+        if (weight > 0) this.weight = weight;
+        else this.weight = 1;
+    }
+
+    public double getBaseRate() { return baseRate; }
+    public void setBaseRate(double baseRate) {
+        if (baseRate > 0) this.baseRate = baseRate;
+        else this.baseRate = 1;
+    }
+
+    public double getDistanceKm() { return distanceKm; }
+    public void setDistanceKm(double distanceKm) {
+        if (distanceKm > 0) this.distanceKm = distanceKm;
+        else this.distanceKm = 1;
+    }
+
+    public String getTrackingNumber() { return trackingNumber; }
+    public String getSender() { return sender; }
+    public String getReceiver() { return receiver; }
+
+    // The methods
+    public double calculateCost() {
+        return weight * baseRate;
+    }
+
+    public void markDelivered() {
+        delivered = true;
+    }
+
+    public String getDeliveryStatus() {
+        return delivered ? "Delivered" : "In Transit";
+    }
+
+    public int getEstimatedDeliveryDays() {
+        return (int) Math.ceil(distanceKm / 500.0);
+    }
+
+    public String getDetails() {
+        return "Tracking: " + trackingNumber +
+                "\nSender: " + sender +
+                "\nReceiver: " + receiver +
+                "\nWeight: " + weight + " kg" +
+                "\nBase Rate: " + baseRate +
+                "\nDistance: " + distanceKm + " km" +
+                "\nCost: " + calculateCost() +
+                "\nStatus: " + getDeliveryStatus();
+    }
+}
+
+// Standard Shipment
+class StandardShipment extends Shipment {
+    private double insuranceFee;
+
+    public StandardShipment(String t, String s, String r, double w, double br, double d, double insuranceFee) {
+        super(t, s, r, w, br, d);
+        this.insuranceFee = insuranceFee;
+    }
+
+    public double totalCost() {
+        return calculateCost() + insuranceFee;
+    }
+
+    public String showDetails() {
+        return getDetails() + "\nInsurance Fee: " + insuranceFee +
+                "\nTotal Cost: " + totalCost();
+    }
+}
+
+// Express Shipment
+class ExpressShipment extends Shipment {
+    private String priorityLevel;
+    private double priorityFee;
+
+    public ExpressShipment(String t, String s, String r, double w, double br, double d, String priorityLevel) {
+        super(t, s, r, w, br, d);
+        this.priorityLevel = priorityLevel;
+        if (priorityLevel.equalsIgnoreCase("High")) priorityFee = 200;
+        else if (priorityLevel.equalsIgnoreCase("Rush")) priorityFee = 500;
+        else priorityFee = 0;
+    }
+
+    public double totalCost() {
+        return calculateCost() + priorityFee;
+    }
+
+    public boolean isHighPriority() {
+        return priorityLevel.equalsIgnoreCase("High")
+                || priorityLevel.equalsIgnoreCase("Rush");
+    }
+
+    public String showDetails() {
+        return getDetails() + "\nPriority Level: " + priorityLevel +
+                "\nPriority Fee: " + priorityFee +
+                "\nTotal Cost: " + totalCost();
+    }
+}
+
+// International Shipment
+class InternationalShipment extends Shipment {
+    private double customsFee;
+    private String destinationCountry;
+
+    public InternationalShipment(String t, String s, String r, double w, double br, double d, double customsFee, String country) {
+        super(t, s, r, w, br, d);
+        this.customsFee = customsFee;
+        this.destinationCountry = country;
+    }
+
+    public double totalCost() {
+        return calculateCost() + customsFee;
+    }
+
+    public boolean requiresCustomsDeclaration() {
+        return getWeight() > 2.0;
+    }
+
+    public int getIntlDeliveryDays() {
+        return (int) Math.ceil(getDistanceKm() / 400.0) + 2;
+    }
+
+    public String showDetails() {
+        return getDetails() + "\nCustoms Fee: " + customsFee +
+                "\nDestination: " + destinationCountry +
+                "\nTotal Cost: " + totalCost();
+    }
+}
+
+// Main Program
+public class ShippingSystem {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        // Standard Shipment
+        System.out.println("Enter Standard Shipment");
+        System.out.print("Tracking: "); String t1 = sc.nextLine();
+        System.out.print("Sender: "); String s1 = sc.nextLine();
+        System.out.print("Receiver: "); String r1 = sc.nextLine();
+        System.out.print("Weight: "); double w1 = sc.nextDouble();
+        System.out.print("Base Rate: "); double br1 = sc.nextDouble();
+        System.out.print("Distance: "); double d1 = sc.nextDouble();
+        System.out.print("Insurance Fee: "); double ins = sc.nextDouble();
+        sc.nextLine();
+        StandardShipment std = new StandardShipment(t1, s1, r1, w1, br1, d1, ins);
+
+        // Express Shipment
+        System.out.println("\nEnter Express Shipment");
+        System.out.print("Tracking: "); String t2 = sc.nextLine();
+        System.out.print("Sender: "); String s2 = sc.nextLine();
+        System.out.print("Receiver: "); String r2 = sc.nextLine();
+        System.out.print("Weight: "); double w2 = sc.nextDouble();
+        System.out.print("Base Rate: "); double br2 = sc.nextDouble();
+        System.out.print("Distance: "); double d2 = sc.nextDouble();
+        sc.nextLine();
+        System.out.print("Priority (Normal/High/Rush): "); String pl = sc.nextLine();
+        ExpressShipment exp = new ExpressShipment(t2, s2, r2, w2, br2, d2, pl);
+
+        // International Shipment
+        System.out.println("\nEnter International Shipment");
+        System.out.print("Tracking: "); String t3 = sc.nextLine();
+        System.out.print("Sender: "); String s3 = sc.nextLine();
+        System.out.print("Receiver: "); String r3 = sc.nextLine();
+        System.out.print("Weight: "); double w3 = sc.nextDouble();
+        System.out.print("Base Rate: "); double br3 = sc.nextDouble();
+        System.out.print("Distance: "); double d3 = sc.nextDouble();
+        System.out.print("Customs Fee: "); double cf = sc.nextDouble();
+        sc.nextLine();
+        System.out.print("Destination Country: "); String country = sc.nextLine();
+        InternationalShipment intl = new InternationalShipment(t3, s3, r3, w3, br3, d3, cf, country);
+
+        // Show Output
+        System.out.println("\n--- STANDARD SHIPMENT ---");
+        System.out.println(std.showDetails());
+        System.out.println("Estimated Days: " + std.getEstimatedDeliveryDays());
+        std.markDelivered();
+        System.out.println("After Delivery: " + std.getDeliveryStatus());
+
+        System.out.println("\n--- EXPRESS SHIPMENT ---");
+        System.out.println(exp.showDetails());
+        if (exp.isHighPriority()) {
+            System.out.println("High Priority? Yes");
+        } else {
+            System.out.println("High Priority? No");
+        }
+
+        System.out.println("\n--- INTERNATIONAL SHIPMENT ---");
+        System.out.println(intl.showDetails());
+        if (intl.requiresCustomsDeclaration()) {
+            System.out.println("Requires Customs? Yes");
+        } else {
+            System.out.println("Requires Customs? No");
+        }
+        System.out.println("Estimated Days: " + intl.getIntlDeliveryDays());
+
+        sc.close();
+    }
+}
